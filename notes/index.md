@@ -3231,3 +3231,13 @@ He decidido quitar lo del logging puesto que no que ahora no lo veo necesario. d
 Voy a juntar tanto el multiply long como el normal en una sola cabecera porque son similares en propósito y código.
 
 En long se repite el comportamiento indefinido en c, pero ahora también en V. Revisando dicho comportamiento en otras implementaciones concretas del emulador, realemnte, no afecta a V.
+
+Para mañana, quiero pisar un poco más el acelerador, aprovechando la euforia de haber visto todo mi código y tener hecho el branch y branch and exchange. Deberes:
+
+- branch.
+- anotar casos de prueba con pc.
+- y crear un entorno para probar a depurar emuladores de verdad para esta condición.
+
+Esta última parte me ha parecido simple en comparación a las anteriores.
+
+Apartir de ahí me pondría más con la documentación, repasando los conceptos  y la arquitectura de la gba. 
