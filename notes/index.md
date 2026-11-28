@@ -3240,4 +3240,4 @@ Para mañana, quiero pisar un poco más el acelerador, aprovechando la euforia d
 
 Esta última parte me ha parecido simple en comparación a las anteriores.
 
-Apartir de ahí me pondría más con la documentación, repasando los conceptos  y la arquitectura de la gba. 
+Apartir de ahí me pondría más con la documentación, repasando los conceptos y la arquitectura de la gba. Siento que ahora tengo encuentro el tiempo de hacer las cosas bien y con ganas, tras llevar un tiempo sin tocar el proyecto.

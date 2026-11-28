@@ -101,7 +101,7 @@ inline constexpr auto arm_mode_lut = []() consteval {
   }
 
   {
-    // hafl*
+    // half*
     [&]<std::size_t... Is>(std::index_sequence<Is...>) {
       (([&]() {
          using namespace arm_halfreg;
