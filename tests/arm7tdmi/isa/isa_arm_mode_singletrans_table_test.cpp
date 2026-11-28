@@ -54,14 +54,14 @@ public:
     cpu->reset();
     cpu->set_mode(arm7tdmi::modes::usr);
 
-    cpu->write_raw_register(r0, 1);
-    cpu->write_raw_register(r1, 0xcafecafe);
-    cpu->write_raw_register(r2, 32);
-    cpu->write_raw_register(r3, 0xface0011);
-    cpu->write_raw_register(r4, 11);
-    cpu->write_raw_register(r5, 0xcaca);
-    cpu->write_raw_register(r6, 6);
-    cpu->write_raw_register(r7, 0x21426977);
+    cpu->set_raw_register(r0, 1);
+    cpu->set_raw_register(r1, 0xcafecafe);
+    cpu->set_raw_register(r2, 32);
+    cpu->set_raw_register(r3, 0xface0011);
+    cpu->set_raw_register(r4, 11);
+    cpu->set_raw_register(r5, 0xcaca);
+    cpu->set_raw_register(r6, 6);
+    cpu->set_raw_register(r7, 0x21426977);
   }
 };
 
@@ -89,8 +89,8 @@ TEST_P(arm_singletrans_fixture, arm_singletrans_test) {
   params.caller(*cpu.get(), inst);
 
   // Assert
-  ASSERT_EQ(params.expected_rd_contents, cpu->read_active_register(params.rd));
-  ASSERT_EQ(params.expected_rn_contents, cpu->read_active_register(params.rn));
+  ASSERT_EQ(params.expected_rd_contents, cpu->get_active_register(params.rd));
+  ASSERT_EQ(params.expected_rn_contents, cpu->get_active_register(params.rn));
 
   ASSERT_EQ(params.expected_last_read, bus->get_last_read());
   ASSERT_EQ(params.expected_last_write, bus->get_last_write());

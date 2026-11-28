@@ -163,8 +163,6 @@ inline constexpr auto arm_mode_lut = []() consteval {
     }(std::make_index_sequence<1 << 2>{});
   }
 
-  arm_multiply::multiply_tflags kk{};
-
   return table;
 }();
 } // namespace neogba

@@ -107,62 +107,58 @@ struct arm7tdmi {
   std::array<u32, N_REGISTERS> registers;
   std::array<u8, N_ACTIVE_REGISTERS> active_registers;
 
-  u32 instruction_size{32}, instruction_incrementator{4};
-
+  u32 instruction_size{32}, pc_increment{4};
   void (*execute)(arm7tdmi& cpu, u32 inst){nullptr};
 
   memory_bus* bus{nullptr};
 
   inline auto set_bus(memory_bus* busptr) { bus = busptr; }
 
-  [[nodiscard]] inline auto read_raw_register(u8 reg) const -> u32 { return registers[reg]; }
-  inline auto write_raw_register(u8 reg, u32 value) { registers[reg] = value; }
+  [[nodiscard]] inline auto get_raw_register(u8 reg) const -> u32 { return registers[reg]; }
+  inline auto set_raw_register(u8 reg, u32 value) { registers[reg] = value; }
 
-  [[nodiscard]] inline auto read_pc() const -> u32 {
-    return registers[pc] + (instruction_incrementator << 1);
-  }
-  inline auto write_pc(u32 new_pc) { registers[pc] = new_pc & ~(instruction_incrementator - 1); }
+  [[nodiscard]] inline auto get_pc() const -> u32 { return registers[pc] + (pc_increment << 1); }
+  inline auto set_pc(u32 new_pc) { registers[pc] = new_pc & ~(pc_increment - 1); }
 
-  [[nodiscard]] inline auto read_active_register(u8 reg) const -> u32 {
-    return reg == pc ? read_pc() : registers[active_registers[reg]];
+  [[nodiscard]] inline auto get_active_register(u8 reg) const -> u32 {
+    return reg == pc ? get_pc() : registers[active_registers[reg]];
   }
-  inline auto write_active_register(u8 reg, u32 value) {
+  inline auto set_active_register(u8 reg, u32 value) {
     if (reg == pc)
-      write_pc(value);
+      set_pc(value);
     else
       registers[active_registers[reg]] = value;
   }
 
-  [[nodiscard]] inline auto read_relative_register(u8 reg, u8 bank_preset) const -> u32 {
-    return reg == pc ? read_pc() : registers[register_presets::all[bank_preset][reg]];
+  [[nodiscard]] inline auto get_relative_register(u8 reg, u8 bank_preset) const -> u32 {
+    return reg == pc ? get_pc() : registers[register_presets::all[bank_preset][reg]];
   }
-  inline auto write_relative_register(u8 reg, u32 value, u8 bank_preset) {
+  inline auto set_relative_register(u8 reg, u32 value, u8 bank_preset) {
     if (reg == pc)
-      write_pc(value);
+      set_pc(value);
     else
       registers[register_presets::all[bank_preset][reg]] = value;
   }
 
-  [[nodiscard]] inline auto read_cpsr() const { return registers[cpsr]; }
-  inline auto write_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
+  [[nodiscard]] inline auto get_cpsr() const { return static_cast<u32>(registers[cpsr]); }
   [[nodiscard]] inline auto is_cpsr(u32 mask, u32 bits) const {
-    return (registers[cpsr] & mask) == bits;
+    return (get_cpsr() & mask) == bits;
   }
   inline auto clear_cpsr(u32 mask) { registers[cpsr] &= ~mask; }
+  inline auto set_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
   inline auto set_cpsr(u32 mask, u32 bits) { registers[cpsr] = (registers[cpsr] & ~mask) | bits; }
 
-  [[nodiscard]] inline auto read_spsr() const { return read_active_register(spsr); }
-  inline auto write_spsr(u32 new_spsr) { write_active_register(spsr, new_spsr); }
+  [[nodiscard]] inline auto get_spsr() const { return get_active_register(spsr); }
+  inline auto set_spsr(u32 new_spsr) { set_active_register(spsr, new_spsr); }
 
   [[nodiscard]] inline auto is_mode(u8 mode) const { return M::h(registers[cpsr]) == mode; }
   auto set_mode(u8 mode, bool update_cpsr = true) -> void;
 
-  inline auto ensure_mode() { set_mode(read_cpsr(), false); }
-
-  inline auto restore_cpsr() {
-    write_cpsr(read_spsr());
-    ensure_mode();
-  }
+  // inline auto restore_cpsr() {
+  //   const auto new_cpsr{read_spsr()};
+  //   write_cpsr(new_cpsr);
+  //   set_mode(new_cpsr, false);
+  // }
 
   [[nodiscard]] inline static auto get_idx_registers_preset_by_mode(u8 mode) -> u8 {
     return ((mode & 0b11) + ((mode & 0b1100) >> 2)) % 6;

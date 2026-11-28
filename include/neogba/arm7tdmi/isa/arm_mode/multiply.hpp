@@ -18,20 +18,20 @@ template <multiply_tflags flags> auto multiply(arm7tdmi& cpu, u32 inst) -> void 
   auto rm{RM::get(inst)};
   auto rs{RS::get(inst)};
 
-  auto rm_content{cpu.read_active_register(rm)};
-  auto rs_content{cpu.read_active_register(rs)};
+  auto rm_content{cpu.get_active_register(rm)};
+  auto rs_content{cpu.get_active_register(rs)};
 
   auto rd_content{rm_content * rs_content};
 
   if constexpr (flags.a) {
     auto rn{RN::get(inst)};
 
-    auto rn_content{cpu.read_active_register(rn)};
+    auto rn_content{cpu.get_active_register(rn)};
 
     rd_content += rn_content;
   }
 
-  cpu.write_active_register(rd, rd_content);
+  cpu.set_active_register(rd, rd_content);
 
   if constexpr (flags.s) {
     auto n{arm7tdmi::N::h(static_cast<bool>((rd_content >> 31) & 0x1u))};

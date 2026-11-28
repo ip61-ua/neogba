@@ -31,7 +31,7 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
     offset = OFFSET::get(inst);
   }
 
-  const u32 base{cpu.read_active_register(r_base)};
+  const u32 base{cpu.get_active_register(r_base)};
   u32 offsetted_base{base};
   if constexpr (flags.u) {
     offsetted_base += offset;
@@ -52,7 +52,7 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
   // write
   u32 store_data;
   if constexpr (not flags.l) {
-    store_data = cpu.read_active_register(src_dst);
+    store_data = cpu.get_active_register(src_dst);
     // if (is_pc) {
     //   store_data += 4; // PC + 8 + 4 = 12!
     // }
@@ -60,7 +60,7 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
 
   // wb
   if constexpr (not flags.p or flags.w) {
-    cpu.write_active_register(r_base, offsetted_base);
+    cpu.set_active_register(r_base, offsetted_base);
   }
 
   // load
@@ -76,7 +76,7 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
     // if (is_pc) {
     //   cpu.write_pc(data);
     // } else {
-    cpu.write_active_register(src_dst, data);
+    cpu.set_active_register(src_dst, data);
     //  }
   }
 

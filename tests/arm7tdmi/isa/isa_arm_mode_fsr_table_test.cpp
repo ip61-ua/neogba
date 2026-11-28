@@ -62,9 +62,9 @@ TEST_P(arm_fsr_fixture, arm_fsr_fsr) {
 
   cpu->empty_registers();
   cpu->set_mode(params.mode);
-  cpu->write_active_register(params.rd, params.initial_rd);
-  cpu->write_active_register(params.rn, params.initial_rn);
-  cpu->write_active_register(params.rm, params.initial_rm);
+  cpu->set_active_register(params.rd, params.initial_rd);
+  cpu->set_active_register(params.rn, params.initial_rn);
+  cpu->set_active_register(params.rm, params.initial_rm);
 
   if (!params.check_full_cpsr) {
     if (params.initial_c)
@@ -79,7 +79,7 @@ TEST_P(arm_fsr_fixture, arm_fsr_fsr) {
     if (params.initial_n)
       cpu->set_cpsr(arm7tdmi::N::mask, arm7tdmi::N::H);
   } else {
-    cpu->write_spsr(params.initial_spsr);
+    cpu->set_spsr(params.initial_spsr);
   }
 
   // Ejecutar
@@ -93,13 +93,13 @@ TEST_P(arm_fsr_fixture, arm_fsr_fsr) {
     ASSERT_EQ(params.expected_z, cpu->is_cpsr(arm7tdmi::Z::mask, arm7tdmi::Z::H));
     ASSERT_EQ(params.expected_v, cpu->is_cpsr(arm7tdmi::V::mask, arm7tdmi::V::H));
   } else {
-    ASSERT_EQ(params.expected_cpsr, cpu->read_cpsr());
+    ASSERT_EQ(params.expected_cpsr, cpu->get_cpsr());
   }
 
   // if (params.rd == pc)
   //   ASSERT_EQ(params.expected_rd, cpu->read_raw_register(pc));
   // else
-  ASSERT_EQ(params.expected_rd, cpu->read_active_register(params.rd));
+  ASSERT_EQ(params.expected_rd, cpu->get_active_register(params.rd));
 
   ASSERT_EQ(params.caller, arm_mode_lut.get(inst));
 }

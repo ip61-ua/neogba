@@ -19,7 +19,7 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   const auto rn{RN::get(inst)};
-  auto base{cpu.read_active_register(rn)};
+  auto base{cpu.get_active_register(rn)};
 
   auto registerlist{REGLIST::get(inst)};
 
@@ -66,7 +66,7 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
       const u32 data{cpu.bus->read(32, current_addr)};
 
       if (is_user_bank)
-        cpu.write_relative_register(reg, data, arm7tdmi::register_presets::usr);
+        cpu.set_relative_register(reg, data, arm7tdmi::register_presets::usr);
 
       // TODO: Revisar PC cuando esté ya aproximándose
 
@@ -74,14 +74,14 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
       //   cpu.write_pc(data);
 
       else
-        cpu.write_active_register(reg, data);
+        cpu.set_active_register(reg, data);
 
     } else {
 
       // STORE (STM)
       u32 data;
       if (is_user_bank)
-        data = cpu.read_relative_register(reg, arm7tdmi::register_presets::usr);
+        data = cpu.get_relative_register(reg, arm7tdmi::register_presets::usr);
 
       // TODO: Revisar PC cuando esté ya aproximándose
 
@@ -89,9 +89,9 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
       //   data = cpu.read_pc() + 4;
 
       else if constexpr (flags.w)
-        data = (reg == rn) ? ((reg == first_reg) ? base : wb_addr) : cpu.read_active_register(reg);
+        data = (reg == rn) ? ((reg == first_reg) ? base : wb_addr) : cpu.get_active_register(reg);
       else
-        data = cpu.read_active_register(reg);
+        data = cpu.get_active_register(reg);
 
       cpu.bus->write(32, current_addr, data);
     }
@@ -99,17 +99,20 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
     current_addr += 4;
   }
 
-  if (is_restore_cpsr)
-    cpu.restore_cpsr();
+  if (is_restore_cpsr) {
+    const auto new_cpsr{cpu.get_spsr()};
+    cpu.set_cpsr(new_cpsr);
+    cpu.set_mode(new_cpsr, false);
+  }
 
   // Write-Back (WB)
   if constexpr (flags.w) {
     if constexpr (flags.l) {
       if ((registerlist & (1u << rn)) == 0) {
-        cpu.write_active_register(rn, wb_addr);
+        cpu.set_active_register(rn, wb_addr);
       }
     } else {
-      cpu.write_active_register(rn, wb_addr);
+      cpu.set_active_register(rn, wb_addr);
     }
   }
 }

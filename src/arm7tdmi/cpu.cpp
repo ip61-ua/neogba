@@ -61,31 +61,31 @@ void arm7tdmi::empty_registers() { registers.fill(0); }
 
 void arm7tdmi::reset() {
   empty_registers();
-  write_cpsr(I::H | F::H);
+  set_cpsr(I::H | F::H);
   set_mode(modes::svc);
   set_arm_mode();
-  write_raw_register(pc, exceptions::reset);
+  set_raw_register(pc, exceptions::reset);
 }
 
 void arm7tdmi::set_arm_mode() {
   instruction_size = 32;
-  instruction_incrementator = 4;
+  pc_increment = 4;
   execute = execute_arm;
   clear_cpsr(T::H);
 }
 
 void arm7tdmi::set_thumb_mode() {
   instruction_size = 16;
-  instruction_incrementator = 2;
+  pc_increment = 2;
   execute = execute_thumb;
   set_cpsr(T::mask, T::H);
 }
 
 void arm7tdmi::step() {
-  auto current_pc{read_raw_register(pc)};
+  auto current_pc{get_raw_register(pc)};
 
   auto inst{bus->read(instruction_size, current_pc)};
-  write_pc(current_pc + instruction_incrementator);
+  set_pc(current_pc + pc_increment);
 
   std::invoke(execute, *this, inst);
 }

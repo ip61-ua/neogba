@@ -28,12 +28,12 @@ protected:
     cpu->empty_registers();
     cpu->set_mode(arm7tdmi::modes::usr);
 
-    cpu->write_active_register(r9, 0xffffffff);
-    cpu->write_active_register(r7, 0x00000022);
-    cpu->write_active_register(r7, 0x00000022);
-    cpu->write_active_register(r1, 3);
-    cpu->write_active_register(r2, 32);
-    cpu->write_active_register(r3, 33);
+    cpu->set_active_register(r9, 0xffffffff);
+    cpu->set_active_register(r7, 0x00000022);
+    cpu->set_active_register(r7, 0x00000022);
+    cpu->set_active_register(r1, 3);
+    cpu->set_active_register(r2, 32);
+    cpu->set_active_register(r3, 33);
   }
 
   void TearDown() override {}

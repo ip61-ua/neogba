@@ -37,9 +37,9 @@ template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) 
   if constexpr (immediate)
     offset = arm_halfimm::OFFSET::get(inst);
   else
-    offset = cpu.read_active_register(RM::get(inst));
+    offset = cpu.get_active_register(RM::get(inst));
 
-  const u32 base{cpu.read_active_register(r_base)};
+  const u32 base{cpu.get_active_register(r_base)};
   u32 offsetted_base{base};
   if constexpr (flags.u) {
     offsetted_base += offset;
@@ -55,7 +55,7 @@ template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) 
   }
 
   if constexpr (not flags.p or flags.w) {
-    cpu.write_active_register(r_base, offsetted_base);
+    cpu.set_active_register(r_base, offsetted_base);
   }
 
   if constexpr (flags.l) {
@@ -83,12 +83,12 @@ template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) 
       }
     }
 
-    cpu.write_active_register(src_dst, data);
+    cpu.set_active_register(src_dst, data);
   }
 
   else {
     // Store
-    u32 store_data{cpu.read_active_register(src_dst)};
+    u32 store_data{cpu.get_active_register(src_dst)};
 
     // TODO: Revisar PC cuando esté ya aproximándose
 

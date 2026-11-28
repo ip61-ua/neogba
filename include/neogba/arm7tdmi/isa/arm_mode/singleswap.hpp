@@ -19,12 +19,12 @@ template <singleswap_tflags flags> auto singleswap(arm7tdmi& cpu, u32 inst) -> v
 
   constexpr auto n_bits{flags.b ? 8 : 32};
 
-  const u32 rn_contents{cpu.read_active_register(rn)}, //
-      rm_contents{cpu.read_active_register(rm)},       //
+  const u32 rn_contents{cpu.get_active_register(rn)}, //
+      rm_contents{cpu.get_active_register(rm)},       //
       temp{cpu.bus->read(n_bits, rn_contents)};
 
   // rd <- mem[rn]
-  cpu.write_active_register(rd, temp);
+  cpu.set_active_register(rd, temp);
 
   // mem[rn] <- rm
   cpu.bus->write(n_bits, rn_contents, rm_contents);

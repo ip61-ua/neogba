@@ -37,7 +37,7 @@ struct operand2_tflags {
 };
 
 template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi& cpu, u32 inst) {
-  auto carry_out{arm7tdmi::C::get(cpu.read_cpsr())};
+  auto carry_out{arm7tdmi::C::get(cpu.get_cpsr())};
   auto carry_in{carry_out};
   u32 result;
 
@@ -54,7 +54,7 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
   } else {
 
     auto rm_idx{RM::get(inst)};
-    auto rm{cpu.read_active_register(rm_idx)};
+    auto rm{cpu.get_active_register(rm_idx)};
     // auto shift_type{ISA_ARM_FSR_OPERAND2_SHIFT_TYPE::get(inst)};
     // auto four{ISA_ARM_FSR_OPERAND2_4::get(inst)};
 
@@ -84,7 +84,7 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
       // esto no importa al caso especial complemente, por lo que lo podemos atrasar hasta aquí.
       u32 shift_amount;
       if constexpr (flags.bit4) {
-        shift_amount = cpu.read_active_register(RS::get(inst)) & 0xff;
+        shift_amount = cpu.get_active_register(RS::get(inst)) & 0xff;
         if (shift_amount == 0)
           return {rm, carry_out, carry_in};
       } else {

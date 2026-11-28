@@ -45,13 +45,13 @@ TEST_F(cpu_basic_lifecycle_test, fetches_decodes_and_executes_sequential_arm_ins
 
   ASSERT_TRUE(bus->write(32, RAM_BASE_ADDR, i0));
   ASSERT_TRUE(bus->write(32, RAM_BASE_ADDR + 4, i1));
-  cpu->write_raw_register(pc, RAM_BASE_ADDR);
+  cpu->set_raw_register(pc, RAM_BASE_ADDR);
 
   cpu->step();
-  EXPECT_EQ(cpu->read_active_register(r1), 42u);
+  EXPECT_EQ(cpu->get_active_register(r1), 42u);
   // EXPECT_EQ(cpu->read_raw_register(pc), RAM_BASE_ADDR + 4);
 
   cpu->step();
-  EXPECT_EQ(cpu->read_active_register(r2), 69u);
+  EXPECT_EQ(cpu->get_active_register(r2), 69u);
   // EXPECT_EQ(cpu->read_raw_register(pc), RAM_BASE_ADDR + 8);
 }

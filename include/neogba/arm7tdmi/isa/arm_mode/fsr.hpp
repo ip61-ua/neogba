@@ -42,7 +42,7 @@ template <fsr_tflags flags> void fsr(arm7tdmi& cpu, u32 inst) {
   u64 res;
 
   if constexpr (is_not_move)
-    op1 = cpu.read_active_register(rn_idx);
+    op1 = cpu.get_active_register(rn_idx);
 
   auto op2{arm_operand2::operand2_table.invoke(inst, cpu, inst)};
 
@@ -75,12 +75,12 @@ template <fsr_tflags flags> void fsr(arm7tdmi& cpu, u32 inst) {
   // write back the result
   auto res32{static_cast<u32>(res)};
   if constexpr (can_write_rd)
-    cpu.write_active_register(rd_idx, res32);
+    cpu.set_active_register(rd_idx, res32);
 
   // Side effects
   if constexpr (flags.s) {
     if (rd_idx == pc and can_write_rd) { // TODO: Revisar PC cuando esté ya aproximándose
-      cpu.write_cpsr(cpu.read_spsr());
+      cpu.set_cpsr(cpu.get_spsr());
     } else {
       // common
       auto z{arm7tdmi::Z::h(res32 == 0)};
