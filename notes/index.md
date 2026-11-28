@@ -3227,3 +3227,7 @@ Vale ya, lo tengo, ahora considero que esto es una sintaxis mucho más unificada
 Ahora ya que he empezado quiero seguir refactorizando valores enumerados.
 
 He decidido quitar lo del logging puesto que no que ahora no lo veo necesario. debo centrar las fuerzas en la documentación y en acabar el sprint.
+
+Voy a juntar tanto el multiply long como el normal en una sola cabecera porque son similares en propósito y código.
+
+En long se repite el comportamiento indefinido en c, pero ahora también en V. Revisando dicho comportamiento en otras implementaciones concretas del emulador, realemnte, no afecta a V.

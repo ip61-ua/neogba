@@ -92,10 +92,10 @@ using A = /*         */ arm_multiply::A;
 using S = /*         */ arm_multiply::S;
 using RDHI = /*      */ arm_multiply::RD;
 using RDLO = /*      */ arm_multiply::RN;
-using RN = /*        */ arm_multiply::RS;
+using RS = /*        */ arm_multiply::RS;
 using RM = /*        */ arm_multiply::RM;
 constexpr u32 TEMPLATE{0x00800090u}, FIXED{0x0f8000f0u};
-constexpr u32 IGNORED{arm_cond::COND::H | RDHI::H | RDLO::H | RN::H | RM::H};
+constexpr u32 IGNORED{arm_cond::COND::H | RDHI::H | RDLO::H | RS::H | RM::H};
 } // namespace arm_multiplylong
 
 /// Single data swap

@@ -3,7 +3,7 @@
 #include "neogba/arm7tdmi/isa/arm_mode/coproc*.hpp"
 #include "neogba/arm7tdmi/isa/arm_mode/fsr.hpp"
 #include "neogba/arm7tdmi/isa/arm_mode/half*.hpp"
-#include "neogba/arm7tdmi/isa/arm_mode/multiply.hpp"
+#include "neogba/arm7tdmi/isa/arm_mode/multiply*.hpp"
 #include "neogba/arm7tdmi/isa/arm_mode/singleswap.hpp"
 #include "neogba/arm7tdmi/isa/arm_mode/singletrans.hpp"
 #include "neogba/arm7tdmi/isa/arm_mode/swint.hpp"
@@ -161,6 +161,22 @@ inline constexpr auto arm_mode_lut = []() consteval {
        }()),
        ...);
     }(std::make_index_sequence<1 << 2>{});
+  }
+
+  {
+    // multiplylong
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      (([&]() {
+         using namespace arm_multiplylong;
+
+         constexpr auto a{(Is & 0b1u) != 0}, s{(Is & 0b10u) != 0}, u{(Is & 0b100u) != 0};
+         constexpr auto tflags{multiplylong_tflags{u, a, s}};
+
+         if constexpr (tflags.is_valid())
+           table.fill(TEMPLATE | U::h(u) | A::h(a) | S::h(s), IGNORED, &multiplylong<tflags>);
+       }()),
+       ...);
+    }(std::make_index_sequence<1 << 3>{});
   }
 
   return table;
