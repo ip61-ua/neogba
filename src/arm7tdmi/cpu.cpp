@@ -5,6 +5,32 @@
 
 using namespace neogba;
 
+void arm7tdmi::set_pc(u32 new_pc) {
+  registers[pc] = (new_pc & ~(pc_increment - 1)) + 2 * pc_increment;
+}
+
+u32 arm7tdmi::get_relative_register(u8 reg, u8 bank_preset) const {
+  return registers[register_presets::all[bank_preset][reg]];
+}
+
+void arm7tdmi::set_relative_register(u8 reg, u32 value, u8 bank_preset) {
+  if (reg == pc)
+    set_pc(value);
+  else
+    registers[register_presets::all[bank_preset][reg]] = value;
+}
+
+u32 arm7tdmi::get_active_register(u8 reg) const { return registers[active_registers[reg]]; }
+
+void arm7tdmi::set_active_register(u8 reg, u32 value) {
+  if (reg == pc)
+    set_pc(value);
+  else
+    registers[active_registers[reg]] = value;
+}
+
+bool arm7tdmi::is_cpsr(u32 mask, u32 bits) const { return (get_cpsr() & mask) == bits; }
+
 void arm7tdmi::set_mode(u8 mode, bool update_cpsr) {
   u8 idx_lut = get_idx_registers_preset_by_mode(mode);
 
@@ -14,6 +40,10 @@ void arm7tdmi::set_mode(u8 mode, bool update_cpsr) {
     return;
 
   set_cpsr(M::mask, mode);
+}
+
+u8 arm7tdmi::get_idx_registers_preset_by_mode(u8 mode) {
+  return ((mode & 0b11) + ((mode & 0b1100) >> 2)) % 6;
 }
 
 bool arm7tdmi::ckeck_arm_condition(u32 instruction) const {

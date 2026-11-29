@@ -3315,4 +3315,9 @@ En este sentido debería ver sobre las interrupciones y sincronización de hardw
 
 Sin embargo, para los test lo que pienso hacer implementar de otros códigos o revisar los casos de prueba.
 
-Aunque como estamos en GBA, los test más frecuentes se escriben directamente en ensamblador. Lo que sería interesante es empezar por unos genéricos. 
+Aunque como estamos en GBA, los test más frecuentes se escriben directamente en ensamblador. Lo que sería interesante es empezar por unos genéricos.
+
+Por otra parte, he aprovechado para revertir y definir mejor el estilo de código:
+
+- los archivos de cabecera podrán tener las implementaciones en línea solo si caben en una línea (definido por clangd). Esto lo hago también para evitar que clangd pete al emacs al actualizar con cambios en el código muy simples. Pero tampoco es plan de llevarlo todo al cpp. El inline es una gran mentira, solo sirve para solucionar One Definition Rules.
+- Dejar atrás la nomenclatura de funciones introducida en C++11 (Trailing Return Type) en favor de la sintaxis clásica por su común uso y no delegar en la auto inferencia del motor clangd que puede penalizar su rendimeinto.

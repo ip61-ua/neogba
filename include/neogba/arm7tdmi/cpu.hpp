@@ -1,6 +1,6 @@
 #pragma once
-#include "neogba/fields.hpp"
 #include "neogba/memory/bus.hpp"
+#include "neogba/structs/fields.hpp"
 #include <array>
 
 namespace neogba {
@@ -118,36 +118,17 @@ struct arm7tdmi {
   inline void set_raw_register(u8 reg, u32 value) { registers[reg] = value; }
 
   [[nodiscard]] inline u32 get_pc() const { return registers[pc]; }
-  inline void set_pc(u32 new_pc) {
-    registers[pc] = (new_pc & ~(pc_increment - 1)) + 2 * pc_increment;
-  }
   inline void increment_pc() { registers[pc] += pc_increment; }
-  inline void decrement_pc() { registers[pc] -= pc_increment; }
+  void set_pc(u32 new_pc);
 
-  [[nodiscard]] inline u32 get_relative_register(u8 reg, u8 bank_preset) const {
-    return registers[register_presets::all[bank_preset][reg]];
-  }
-  inline void set_relative_register(u8 reg, u32 value, u8 bank_preset) {
-    if (reg == pc)
-      set_pc(value);
-    else
-      registers[register_presets::all[bank_preset][reg]] = value;
-  }
+  [[nodiscard]] u32 get_relative_register(u8 reg, u8 bank_preset) const;
+  void set_relative_register(u8 reg, u32 value, u8 bank_preset);
 
-  [[nodiscard]] inline u32 get_active_register(u8 reg) const {
-    return registers[active_registers[reg]];
-  }
-  inline void set_active_register(u8 reg, u32 value) {
-    if (reg == pc)
-      set_pc(value);
-    else
-      registers[active_registers[reg]] = value;
-  }
+  [[nodiscard]] u32 get_active_register(u8 reg) const;
+  void set_active_register(u8 reg, u32 value);
 
   [[nodiscard]] inline u32 get_cpsr() const { return registers[cpsr]; }
-  [[nodiscard]] inline bool is_cpsr(u32 mask, u32 bits) const {
-    return (get_cpsr() & mask) == bits;
-  }
+  [[nodiscard]] bool is_cpsr(u32 mask, u32 bits) const;
   inline void clear_cpsr(u32 mask) { registers[cpsr] &= ~mask; }
   inline void set_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
   inline void set_cpsr(u32 mask, u32 bits) { registers[cpsr] = (registers[cpsr] & ~mask) | bits; }
@@ -158,25 +139,17 @@ struct arm7tdmi {
   [[nodiscard]] inline bool is_mode(u8 mode) const { return M::h(registers[cpsr]) == mode; }
   void set_mode(u8 mode, bool update_cpsr = true);
 
-  // inline auto restore_cpsr() {
-  //   const auto new_cpsr{read_spsr()};
-  //   write_cpsr(new_cpsr);
-  //   set_mode(new_cpsr, false);
-  // }
+  [[nodiscard]] static u8 get_idx_registers_preset_by_mode(u8 mode);
 
-  [[nodiscard]] inline static auto get_idx_registers_preset_by_mode(u8 mode) -> u8 {
-    return ((mode & 0b11) + ((mode & 0b1100) >> 2)) % 6;
-  }
+  [[nodiscard]] bool ckeck_arm_condition(u32 instruction) const;
 
-  [[nodiscard]] auto ckeck_arm_condition(u32 instruction) const -> bool;
+  void empty_registers();
 
-  auto empty_registers() -> void;
+  void reset();
 
-  auto reset() -> void;
-
-  auto set_arm_mode() -> void;
-  auto set_thumb_mode() -> void;
-  auto step() -> void;
+  void set_arm_mode();
+  void set_thumb_mode();
+  void step();
 };
 
 } // namespace neogba

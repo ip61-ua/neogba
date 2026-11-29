@@ -9,10 +9,10 @@ namespace arm_branch {
 struct branch_tflags {
   bool l : 1 {false};
 
-  inline constexpr auto is_valid() const { return true; }
+  inline constexpr bool is_valid() const { return true; }
 };
 
-template <branch_tflags flags> auto branch(arm7tdmi& cpu, u32 inst) -> void {
+template <branch_tflags flags> void branch(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   auto offset{OFFSET::get(inst)};
@@ -32,7 +32,7 @@ template <branch_tflags flags> auto branch(arm7tdmi& cpu, u32 inst) -> void {
 
 namespace arm_branchexchange {
 
-inline constexpr auto branchexchange(arm7tdmi& cpu, u32 inst) -> void {
+inline constexpr void branchexchange(arm7tdmi& cpu, u32 inst) {
   auto rn{RN::get(inst)};
   auto rn_content{cpu.get_active_register(rn)};
   auto bit0{(rn_content & 0x1u) != 0};

@@ -12,7 +12,7 @@ struct half_tflags {
   bool s : 1 {false};
   bool h : 1 {false};
 
-  inline constexpr auto is_valid() const {
+  inline constexpr bool is_valid() const {
     if (!s && !h)
       return false;
 
@@ -26,7 +26,7 @@ struct half_tflags {
   }
 };
 
-template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) -> void {
+template <half_tflags flags, bool immediate> void half(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   using namespace neogba::arm_halfreg;
@@ -106,15 +106,16 @@ template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) 
 }; // namespace neogba::arm_half
 
 namespace neogba::arm_halfreg {
-typedef arm_half::half_tflags halfreg_tflags;
-template <halfreg_tflags flags> auto halfreg(arm7tdmi& cpu, u32 inst) -> void {
+using halfreg_tflags = arm_half::half_tflags;
+template <halfreg_tflags flags> inline constexpr void halfreg(arm7tdmi& cpu, u32 inst) {
   arm_half::half<flags, false>(cpu, inst);
-}
-}; // namespace neogba::arm_halfreg
+};
+
+} // namespace neogba::arm_halfreg
 
 namespace neogba::arm_halfimm {
-typedef arm_half::half_tflags halfimm_tflags;
-template <halfimm_tflags flags> auto halfimm(arm7tdmi& cpu, u32 inst) -> void {
+using halfimm_tflags = arm_half::half_tflags;
+template <halfimm_tflags flags> inline constexpr void halfimm(arm7tdmi& cpu, u32 inst) {
   arm_half::half<flags, true>(cpu, inst);
 }
-}; // namespace neogba::arm_halfimm
+} // namespace neogba::arm_halfimm

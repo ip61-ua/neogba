@@ -1,5 +1,5 @@
 #pragma once
-#include "neogba/fields.hpp"
+#include "neogba/structs/fields.hpp"
 
 namespace neogba {
 

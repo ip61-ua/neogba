@@ -7,10 +7,10 @@ namespace neogba::arm_singleswap {
 struct singleswap_tflags {
   bool b : 1 {false};
 
-  inline constexpr auto is_valid() const { return true; }
+  inline constexpr bool is_valid() const { return true; }
 };
 
-template <singleswap_tflags flags> auto singleswap(arm7tdmi& cpu, u32 inst) -> void {
+template <singleswap_tflags flags> void singleswap(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   const auto rd{RD::get(inst)}, //
