@@ -88,7 +88,10 @@ struct field {
 };
 
 /**
- * @brief Convenient wrapper for fields defined by an unshifted mask.
+ * @brief Shorthand for `field<instruction_t, return_t, n_shift, (base_mask << n_shift),
+ * alternative_return_t>`
+ *
+ * Convenient wrapper for fields defined by an unshifted mask.
  *
  * The supplied mask is automatically shifted by `n_shift` before creating the underlying
  * `field`.
@@ -103,8 +106,8 @@ struct field {
  */
 template <typename instruction_t, typename return_t, u8 n_shift, instruction_t base_mask = 0xfu,
           typename alternative_return_t = return_t>
-struct field_delayed
-    : field<instruction_t, return_t, n_shift, (base_mask << n_shift), alternative_return_t> {};
+using field_delayed =
+    field<instruction_t, return_t, n_shift, (base_mask << n_shift), alternative_return_t>;
 
 /**
  * @brief Specialization for single-bit instruction fields.
@@ -185,10 +188,12 @@ struct field_bool : field<instruction_t, bool, n_shift, (1u << n_shift)> {
 };
 
 /**
- * @brief Shorthand for `field_bool`
+ * @brief Shorthand for `field_bool<u32, n_shift>`.
+ * @tparam n_shift Bit position.
+ *
  * @see field_bool
  */
-template <u8 n_shift> struct field_bin : field_bool<u32, n_shift> {};
+template <u8 n_shift> using field_bin = field_bool<u32, n_shift>;
 
 /**
  * @brief Describes an instruction field split across two bit ranges.
