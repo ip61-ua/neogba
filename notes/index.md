@@ -3287,5 +3287,32 @@ La fórmula optada para simular la correcta evaluación de PC consiste en:
 - El PC almacenado será el PC+8 siempre con respecto a su fase de ejecución.
 - Para la escritura en cualquier registro comprueba si es para PC porque si lo es, lo alinea y suma 8.
 - A la hora de avanzar en la ejecución (step), en la fase IF, busca en memoria la instrucción en la dirección PC - 8 (real). SOLO EL STEP RESTA Y NADIE MÁS. EL STEP SABE LA VERDAD Y RESTO VIVE EN UNA MENTIRA.
+- Cada instrucción es responsable de encargarse de la actualización del PC. 
 
 Fue muy confuso tratar ester problema, puesto que tener cierta perspectiva de futuro y que al tener tantas opciones tan similares entre sí (solo cambia el signo o poca cosa) parece algo confuso.
+
+A modo de aprendizaje, al utilizar la IA la retroalimenté con la documentación PT2 DE ARM con la parte de solo ARM y a otro lado tenía el códig fuente NanoBoy Advance. He preguntado por cada cosa que veía que no entendía.
+
+La decisión de sobrecargar las escrituras recae sobre todo en:
+
+1. manejar el alineamiento
+2. adelantar al pipeline para simular salto
+3. responsabilidad de la propia instrucción
+
+La instrucción podría estar actualizando el PC con una escritura normal a registros, con lo cual un método unificado para con estas situaciones y proporcionar así menor fallo.
+
+El siguiente punto a tratar creo que será la organización de memoria. La cual llevo un tiempo sin mirar. Pero se me ocurren varias cosas:
+
+1. organizar la lut con los espacios y memoria usados.
+2. añadir un sistema de notificación.
+
+Con sistema de notificación pretendo que la memoria cumpla dos objetivos:
+
+- uno, el de almacenar el valor escrito.
+- dos, ejecutar código asociado a la lógica de haber escrito: repintar algo, escribir.
+
+En este sentido debería ver sobre las interrupciones y sincronización de hardware. Para este aspecto veo interesante meter concurrencia de algún tipo: aunque ya es cosa de un front.
+
+Sin embargo, para los test lo que pienso hacer implementar de otros códigos o revisar los casos de prueba.
+
+Aunque como estamos en GBA, los test más frecuentes se escriben directamente en ensamblador. Lo que sería interesante es empezar por unos genéricos. 
