@@ -19,6 +19,8 @@ template <singleswap_tflags flags> auto singleswap(arm7tdmi& cpu, u32 inst) -> v
 
   constexpr auto n_bits{flags.b ? 8 : 32};
 
+  cpu.increment_pc();
+
   const u32 rn_contents{cpu.get_active_register(rn)}, //
       rm_contents{cpu.get_active_register(rm)},       //
       temp{cpu.bus->read(n_bits, rn_contents)};

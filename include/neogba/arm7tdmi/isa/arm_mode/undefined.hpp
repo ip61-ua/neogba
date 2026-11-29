@@ -3,14 +3,14 @@
 
 namespace neogba::arm_undefined {
 
-inline auto undefined(arm7tdmi& cpu, u32) {
+inline void undefined(arm7tdmi& cpu, u32) {
   auto prev_cpsr{cpu.get_cpsr()};
   cpu.set_raw_register(spsr_und, prev_cpsr);
   cpu.set_mode(arm7tdmi::modes::und);
   cpu.set_cpsr(arm7tdmi::F::mask, arm7tdmi::F::H);
 
   auto prev_pc{cpu.get_pc()};
-  cpu.set_raw_register(pc, arm7tdmi::exceptions::undefins);
+  cpu.set_pc(arm7tdmi::exceptions::undefins);
   cpu.set_raw_register(r14_svc, prev_pc); // improtanye debe ser justo el de antes
 };
 

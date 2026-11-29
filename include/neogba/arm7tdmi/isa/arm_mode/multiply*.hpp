@@ -10,15 +10,17 @@ struct multiply_tflags {
   bool a : 1 {false};
   bool s : 1 {false};
 
-  inline constexpr auto is_valid() const { return true; }
+  inline constexpr bool is_valid() const { return true; }
 };
 
-template <multiply_tflags flags> auto multiply(arm7tdmi& cpu, u32 inst) -> void {
+template <multiply_tflags flags> void multiply(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   auto rd{RD::get(inst)};
   auto rm{RM::get(inst)};
   auto rs{RS::get(inst)};
+
+  cpu.increment_pc();
 
   auto rm_content{cpu.get_active_register(rm)};
   auto rs_content{cpu.get_active_register(rs)};
@@ -53,16 +55,18 @@ struct multiplylong_tflags {
   bool a : 1 {false};
   bool s : 1 {false};
 
-  inline constexpr auto is_valid() const { return true; }
+  inline constexpr bool is_valid() const { return true; }
 };
 
-template <multiplylong_tflags flags> auto multiplylong(arm7tdmi& cpu, u32 inst) -> void {
+template <multiplylong_tflags flags> void multiplylong(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   auto rdhi{RDHI::get(inst)};
   auto rdlo{RDLO::get(inst)};
   auto rm{RM::get(inst)};
   auto rs{RS::get(inst)};
+
+  cpu.increment_pc();
 
   auto rm_content{cpu.get_active_register(rm)};
   auto rs_content{cpu.get_active_register(rs)};

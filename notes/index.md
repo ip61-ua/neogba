@@ -3241,3 +3241,51 @@ Para mañana, quiero pisar un poco más el acelerador, aprovechando la euforia d
 Esta última parte me ha parecido simple en comparación a las anteriores.
 
 Apartir de ahí me pondría más con la documentación, repasando los conceptos y la arquitectura de la gba. Siento que ahora tengo encuentro el tiempo de hacer las cosas bien y con ganas, tras llevar un tiempo sin tocar el proyecto.
+
+# 29 de Noviembre
+
+Pues toca implementar la branch. Cosa que sido muy sencillo. Creo que he planificado un poco raro la distribución de tareas: empecé por fsr creyendo que era lo más fácil pero acabó siendo más compricado que branch.
+
+Creo que debería haber empezado por branch, probarla, y asegurarme desde el principio la actualización correcta del pc.
+
+la gba cuenta con una novedosa arquitectura de adelantamiento en su procesador. la cual consiste en una simple segmentación de 3 fases.
+
+Ha costado, pero creo que lo tengo hecho lo de manejar el pc. Para esta parte sí que me he servido de ayuda de la IA de una forma significativa para resolver dudas e identificar más fácilmente los casos de prueba.
+
+Veamos: la especificación destaca que hay dos categorías:
+
+1. Aquellos en los que sí existe un tratamiento documentado por ARM.
+2. Y otros en los que dicta explícitamente no utilizar el PC.
+
+Dentro del primer grupo están los que leen:
+
+1. PC+8
+2. PC+12
+
+El segundo subgrupo surge por desfase de ciclos, siendo que sea una operación más tardada y se haya adelantado.
+
+Para el grupo en los que se dicta específicamente no utilizar el PC, habitualmente se adeanta el PC antes de performar cualquier operación de carga de registros.
+
+| Familia de Instrucción                            | Valor leído | Detalles y casos especiales                                                                           |
+|---------------------------------------------------|-------------|-------------------------------------------------------------------------------------------------------|
+| **Data Processing** (Caso general)                | `A + 8`     | Resto                                                                                                 |
+| **Data Processing** (desplazamiento por registro) | `A + 12`    | El procesador tarda 1 ciclo extra en leer Rs (desplazamiento por registro).                           |
+| **Branch / Branch with Link** (`B`, `BL`)         | `A + 8`     | El salto calcula `Target = (A + 8) + (offset << 2)`. Además, `BL` guarda `A + 4` en `LR`.             |
+| **Single / Halfword / Signed Transfer**           | `A + 8`     | General                                                                                               |
+| **Store Register** (`STR`, `STRH`, `STM`)         | `A + 12`    | Prioridad por escritura-lectura. El dato almacenado en memoria ocurre en un ciclo posterior al fetch. |
+| **Resto de instrucciones**                        | Indefinido  | Según el manual, prohibido usar PC aquí.                                                              |
+
+Mi mayor preocupación no han sido tanto estos casos. Aunque para ser justos el caso que más a costado de implementar es lo referente al FSR/Data processing. Emulación de esta instrucción está tan peligrosamente atada al hardware y además del gran nivel de complejidad que para una correcta implementación toca emiscuirse en casos especiales del hw.
+
+EL emulador no cuenta con un pipeline real, sino que carga de forma adhoc cada instrucción según el PC. Esto podría llegar a suponer un problema real si el código compilado decide modificar código que hay delante pero a sabiendas que esté cargado. Esto no podría pasar en las regiones de memorias de solo lectura... Suele ser raro ejecutar código de una región que no sea de la sección .text. 
+
+Tiene sus ventajas evitar el pipeline dado que no es necesario impliar el pipeline al dar saltos. Siendo que para dar el salto solo es necesario dar la dirección con la que se desee actualizar el contador del programa.
+
+La fórmula optada para simular la correcta evaluación de PC consiste en:
+
+- Las lecturas devolverán el PC TAL Y CUAL como esté en los registros almacenado.
+- El PC almacenado será el PC+8 siempre con respecto a su fase de ejecución.
+- Para la escritura en cualquier registro comprueba si es para PC porque si lo es, lo alinea y suma 8.
+- A la hora de avanzar en la ejecución (step), en la fase IF, busca en memoria la instrucción en la dirección PC - 8 (real). SOLO EL STEP RESTA Y NADIE MÁS. EL STEP SABE LA VERDAD Y RESTO VIVE EN UNA MENTIRA.
+
+Fue muy confuso tratar ester problema, puesto que tener cierta perspectiva de futuro y que al tener tantas opciones tan similares entre sí (solo cambia el signo o poca cosa) parece algo confuso.

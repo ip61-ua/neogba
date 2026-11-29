@@ -41,10 +41,10 @@ template <fsr_tflags flags> void fsr(arm7tdmi& cpu, u32 inst) {
   u32 op1;
   u64 res;
 
+  auto op2{arm_operand2::operand2_table.invoke(inst, cpu, inst)};
+
   if constexpr (is_not_move)
     op1 = cpu.get_active_register(rn_idx);
-
-  auto op2{arm_operand2::operand2_table.invoke(inst, cpu, inst)};
 
   if constexpr (is_inverted_sub)
     std::swap(op1, op2.result);
@@ -74,14 +74,20 @@ template <fsr_tflags flags> void fsr(arm7tdmi& cpu, u32 inst) {
 
   // write back the result
   auto res32{static_cast<u32>(res)};
-  if constexpr (can_write_rd)
+  bool wrote_spsr{false};
+  if constexpr (can_write_rd) {
+    if constexpr (flags.s) {
+      if (rd_idx == pc) {
+        wrote_spsr = true;
+        cpu.set_cpsr(cpu.get_spsr());
+      }
+    }
     cpu.set_active_register(rd_idx, res32);
+  }
 
   // Side effects
   if constexpr (flags.s) {
-    if (rd_idx == pc and can_write_rd) { // TODO: Revisar PC cuando esté ya aproximándose
-      cpu.set_cpsr(cpu.get_spsr());
-    } else {
+    if (not wrote_spsr) {
       // common
       auto z{arm7tdmi::Z::h(res32 == 0)};
       u32 n{res32 & 0x80000000}; // N ya está en el bit 31 -> 0 movimientos
@@ -110,6 +116,9 @@ template <fsr_tflags flags> void fsr(arm7tdmi& cpu, u32 inst) {
       }
     }
   }
+
+  if (not(can_write_rd and rd_idx == pc) && not op2.is_reg_shift)
+    cpu.increment_pc();
 };
 
 } // namespace neogba::arm_fsr

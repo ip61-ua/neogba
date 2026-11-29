@@ -11,7 +11,7 @@ struct singletrans_tflags {
   bool w : 1 {false};
   bool l : 1 {false};
 
-  inline constexpr auto is_valid() const {
+  inline constexpr bool is_valid() const {
     if (!p && w)
       return false;
 
@@ -19,19 +19,20 @@ struct singletrans_tflags {
   }
 };
 
-template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) -> void {
+template <singletrans_tflags flags> void singletrans(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   const auto r_base{RN::get(inst)}, src_dst{RD::get(inst)};
 
   u32 offset;
-  if constexpr (flags.i) {
+  if constexpr (flags.i)
     offset = arm_operand2::operand2_table.invoke(I::set0(inst), cpu, inst).result;
-  } else {
+  else
     offset = OFFSET::get(inst);
-  }
 
   const u32 base{cpu.get_active_register(r_base)};
+  cpu.increment_pc();
+
   u32 offsetted_base{base};
   if constexpr (flags.u) {
     offsetted_base += offset;
@@ -47,15 +48,11 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
   }
 
   constexpr u32 n_bits{flags.b ? 8 : 32};
-  const bool is_pc{src_dst == pc};
 
   // write
   u32 store_data;
   if constexpr (not flags.l) {
     store_data = cpu.get_active_register(src_dst);
-    // if (is_pc) {
-    //   store_data += 4; // PC + 8 + 4 = 12!
-    // }
   }
 
   // wb
@@ -71,13 +68,7 @@ template <singletrans_tflags flags> auto singletrans(arm7tdmi& cpu, u32 inst) ->
       data = std::rotr(data, (addr & 3) * 8);
     }
 
-    // TODO: Revisar PC cuando esté ya aproximándose
-
-    // if (is_pc) {
-    //   cpu.write_pc(data);
-    // } else {
     cpu.set_active_register(src_dst, data);
-    //  }
   }
 
   // write

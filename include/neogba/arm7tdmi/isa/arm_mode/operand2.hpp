@@ -26,6 +26,8 @@ struct operand2_output {
    * `carry_out`.
    */
   u8 carry_in;
+
+  bool is_reg_shift;
 };
 
 struct operand2_tflags {
@@ -40,6 +42,11 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
   auto carry_out{arm7tdmi::C::get(cpu.get_cpsr())};
   auto carry_in{carry_out};
   u32 result;
+
+  constexpr bool is_reg_shift{not flags.i and flags.bit4};
+  if constexpr (is_reg_shift) {
+    cpu.increment_pc();
+  }
 
   if constexpr (flags.i) {
     auto imm{IMM::get(inst)};
@@ -84,9 +91,9 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
       // esto no importa al caso especial complemente, por lo que lo podemos atrasar hasta aquí.
       u32 shift_amount;
       if constexpr (flags.bit4) {
-        shift_amount = cpu.get_active_register(RS::get(inst)) & 0xff;
+        shift_amount = cpu.get_active_register(RS::get(inst)) & 0xffu;
         if (shift_amount == 0)
-          return {rm, carry_out, carry_in};
+          return {rm, carry_out, carry_in, is_reg_shift};
       } else {
         shift_amount = SHIFT_AMOU::get(inst);
         // este jamás será cero porque ya lo fue y tiene 5 bits!
@@ -96,10 +103,10 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
       if constexpr (flags.shift_type == shift_enum::LSL) {
         if constexpr (flags.bit4) {
           if (shift_amount > 32)
-            return {0, 0, carry_in};
+            return {0, 0, carry_in, is_reg_shift};
 
           else if (shift_amount == 32)
-            return {0, static_cast<u8>(rm & 1), carry_in};
+            return {0, static_cast<u8>(rm & 1), carry_in, is_reg_shift};
         }
 
         carry_out = (rm >> (32 - shift_amount)) & 1;
@@ -108,10 +115,10 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
       } else if constexpr (flags.shift_type == shift_enum::LSR) {
         if constexpr (flags.bit4) {
           if (shift_amount > 32)
-            return {0, 0, carry_in};
+            return {0, 0, carry_in, is_reg_shift};
 
           else if (shift_amount == 32)
-            return {0, static_cast<u8>((rm >> 31) & 1), carry_in};
+            return {0, static_cast<u8>((rm >> 31) & 1), carry_in, is_reg_shift};
         }
 
         result = rm >> shift_amount;
@@ -121,7 +128,7 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
         if constexpr (flags.bit4) {
           if (shift_amount >= 32)
             return {static_cast<u32>(static_cast<i32>(rm) >> 31), static_cast<u8>((rm >> 31) & 1),
-                    carry_in};
+                    carry_in, is_reg_shift};
         }
 
         result = static_cast<u32>(static_cast<i32>(rm) >> shift_amount);
@@ -132,7 +139,7 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
         auto masked_shift{shift_amount & 0x1f};
         if constexpr (flags.bit4) {
           if (masked_shift == 0)
-            return {rm, static_cast<u8>((rm >> 31) & 1), carry_in};
+            return {rm, static_cast<u8>((rm >> 31) & 1), carry_in, is_reg_shift};
         }
         result = std::rotr(rm, masked_shift);
         carry_out = (rm >> (masked_shift - 1)) & 1;
@@ -140,7 +147,7 @@ template <operand2_tflags flags> [[nodiscard]] operand2_output operand2(arm7tdmi
     }
   }
 
-  return {result, carry_out, carry_in};
+  return {result, carry_out, carry_in, is_reg_shift};
 }
 
 /**

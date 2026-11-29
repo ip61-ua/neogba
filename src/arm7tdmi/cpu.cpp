@@ -64,7 +64,7 @@ void arm7tdmi::reset() {
   set_cpsr(I::H | F::H);
   set_mode(modes::svc);
   set_arm_mode();
-  set_raw_register(pc, exceptions::reset);
+  set_pc(exceptions::reset);
 }
 
 void arm7tdmi::set_arm_mode() {
@@ -82,10 +82,8 @@ void arm7tdmi::set_thumb_mode() {
 }
 
 void arm7tdmi::step() {
-  auto current_pc{get_raw_register(pc)};
+  auto current_pc{get_pc()};
 
-  auto inst{bus->read(instruction_size, current_pc)};
-  set_pc(current_pc + pc_increment);
-
+  auto inst{bus->read(instruction_size, current_pc - 2 * pc_increment)};
   std::invoke(execute, *this, inst);
 }

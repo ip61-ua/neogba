@@ -40,6 +40,8 @@ template <half_tflags flags, bool immediate> auto half(arm7tdmi& cpu, u32 inst) 
     offset = cpu.get_active_register(RM::get(inst));
 
   const u32 base{cpu.get_active_register(r_base)};
+  cpu.increment_pc();
+
   u32 offsetted_base{base};
   if constexpr (flags.u) {
     offsetted_base += offset;

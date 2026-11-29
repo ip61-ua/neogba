@@ -102,7 +102,7 @@ struct arm7tdmi {
     register_presets& operator=(register_presets&&) = delete;
   };
 
-  static constexpr u8 spsr{17};
+  inline static constexpr u8 spsr{17};
 
   std::array<u32, N_REGISTERS> registers;
   std::array<u8, N_ACTIVE_REGISTERS> active_registers;
@@ -112,47 +112,51 @@ struct arm7tdmi {
 
   memory_bus* bus{nullptr};
 
-  inline auto set_bus(memory_bus* busptr) { bus = busptr; }
+  inline void set_bus(memory_bus* busptr) { bus = busptr; }
 
-  [[nodiscard]] inline auto get_raw_register(u8 reg) const -> u32 { return registers[reg]; }
-  inline auto set_raw_register(u8 reg, u32 value) { registers[reg] = value; }
+  [[nodiscard]] inline u32 get_raw_register(u8 reg) const { return registers[reg]; }
+  inline void set_raw_register(u8 reg, u32 value) { registers[reg] = value; }
 
-  [[nodiscard]] inline auto get_pc() const -> u32 { return registers[pc] + (pc_increment << 1); }
-  inline auto set_pc(u32 new_pc) { registers[pc] = new_pc & ~(pc_increment - 1); }
-
-  [[nodiscard]] inline auto get_active_register(u8 reg) const -> u32 {
-    return reg == pc ? get_pc() : registers[active_registers[reg]];
+  [[nodiscard]] inline u32 get_pc() const { return registers[pc]; }
+  inline void set_pc(u32 new_pc) {
+    registers[pc] = (new_pc & ~(pc_increment - 1)) + 2 * pc_increment;
   }
-  inline auto set_active_register(u8 reg, u32 value) {
-    if (reg == pc)
-      set_pc(value);
-    else
-      registers[active_registers[reg]] = value;
-  }
+  inline void increment_pc() { registers[pc] += pc_increment; }
+  inline void decrement_pc() { registers[pc] -= pc_increment; }
 
-  [[nodiscard]] inline auto get_relative_register(u8 reg, u8 bank_preset) const -> u32 {
-    return reg == pc ? get_pc() : registers[register_presets::all[bank_preset][reg]];
+  [[nodiscard]] inline u32 get_relative_register(u8 reg, u8 bank_preset) const {
+    return registers[register_presets::all[bank_preset][reg]];
   }
-  inline auto set_relative_register(u8 reg, u32 value, u8 bank_preset) {
+  inline void set_relative_register(u8 reg, u32 value, u8 bank_preset) {
     if (reg == pc)
       set_pc(value);
     else
       registers[register_presets::all[bank_preset][reg]] = value;
   }
 
-  [[nodiscard]] inline auto get_cpsr() const { return static_cast<u32>(registers[cpsr]); }
-  [[nodiscard]] inline auto is_cpsr(u32 mask, u32 bits) const {
+  [[nodiscard]] inline u32 get_active_register(u8 reg) const {
+    return registers[active_registers[reg]];
+  }
+  inline void set_active_register(u8 reg, u32 value) {
+    if (reg == pc)
+      set_pc(value);
+    else
+      registers[active_registers[reg]] = value;
+  }
+
+  [[nodiscard]] inline u32 get_cpsr() const { return registers[cpsr]; }
+  [[nodiscard]] inline bool is_cpsr(u32 mask, u32 bits) const {
     return (get_cpsr() & mask) == bits;
   }
-  inline auto clear_cpsr(u32 mask) { registers[cpsr] &= ~mask; }
-  inline auto set_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
-  inline auto set_cpsr(u32 mask, u32 bits) { registers[cpsr] = (registers[cpsr] & ~mask) | bits; }
+  inline void clear_cpsr(u32 mask) { registers[cpsr] &= ~mask; }
+  inline void set_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
+  inline void set_cpsr(u32 mask, u32 bits) { registers[cpsr] = (registers[cpsr] & ~mask) | bits; }
 
-  [[nodiscard]] inline auto get_spsr() const { return get_active_register(spsr); }
-  inline auto set_spsr(u32 new_spsr) { set_active_register(spsr, new_spsr); }
+  [[nodiscard]] inline u32 get_spsr() const { return get_active_register(spsr); }
+  inline void set_spsr(u32 new_spsr) { set_active_register(spsr, new_spsr); }
 
-  [[nodiscard]] inline auto is_mode(u8 mode) const { return M::h(registers[cpsr]) == mode; }
-  auto set_mode(u8 mode, bool update_cpsr = true) -> void;
+  [[nodiscard]] inline bool is_mode(u8 mode) const { return M::h(registers[cpsr]) == mode; }
+  void set_mode(u8 mode, bool update_cpsr = true);
 
   // inline auto restore_cpsr() {
   //   const auto new_cpsr{read_spsr()};

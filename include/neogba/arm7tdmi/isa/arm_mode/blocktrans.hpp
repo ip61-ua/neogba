@@ -15,11 +15,12 @@ struct blocktrans_tflags {
   inline constexpr auto is_valid() const { return true; }
 };
 
-template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> void {
+template <blocktrans_tflags flags> void blocktrans(arm7tdmi& cpu, u32 inst) {
   static_assert(flags.is_valid(), "Invalid Template Flags");
 
   const auto rn{RN::get(inst)};
   auto base{cpu.get_active_register(rn)};
+  cpu.increment_pc();
 
   auto registerlist{REGLIST::get(inst)};
 
@@ -68,11 +69,6 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
       if (is_user_bank)
         cpu.set_relative_register(reg, data, arm7tdmi::register_presets::usr);
 
-      // TODO: Revisar PC cuando esté ya aproximándose
-
-      // else if (reg == pc)
-      //   cpu.write_pc(data);
-
       else
         cpu.set_active_register(reg, data);
 
@@ -82,11 +78,6 @@ template <blocktrans_tflags flags> auto blocktrans(arm7tdmi& cpu, u32 inst) -> v
       u32 data;
       if (is_user_bank)
         data = cpu.get_relative_register(reg, arm7tdmi::register_presets::usr);
-
-      // TODO: Revisar PC cuando esté ya aproximándose
-
-      // else if (reg == pc)
-      //   data = cpu.read_pc() + 4;
 
       else if constexpr (flags.w)
         data = (reg == rn) ? ((reg == first_reg) ? base : wb_addr) : cpu.get_active_register(reg);

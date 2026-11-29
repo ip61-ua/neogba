@@ -25,7 +25,7 @@ template <branch_tflags flags> auto branch(arm7tdmi& cpu, u32 inst) -> void {
   if constexpr (flags.l)
     cpu.set_active_register(r14, current_pc - 4);
 
-  cpu.set_pc(current_pc + 4 * offset);
+  cpu.set_pc(current_pc + (offset << 2));
 }
 
 } // namespace arm_branch
