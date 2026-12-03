@@ -2,6 +2,7 @@
 #include "neogba/memory/bus.hpp"
 #include "neogba/structs/fields.hpp"
 #include <array>
+#include <utility>
 
 namespace neogba {
 
@@ -41,49 +42,41 @@ struct arm7tdmi {
   /** @brief Mode Bits (M) */
   using M = field<u32, u8, 0, 0x1fu>;
 
-  struct exceptions {
-    inline static constexpr u32 reset /*     */ {0x00000000u};
-    inline static constexpr u32 undefins /*  */ {0x00000004u};
-    inline static constexpr u32 swint /*     */ {0x00000008u};
-    inline static constexpr u32 prefetabt /* */ {0x0000000cu};
-    inline static constexpr u32 dataabt /*   */ {0x00000010u};
-    inline static constexpr u32 reserved /*  */ {0x00000014u};
-    inline static constexpr u32 irq /*       */ {0x00000018u};
-    inline static constexpr u32 fiq /*       */ {0x0000001cu};
-
-  private:
-    exceptions(const exceptions&) = delete;
-    exceptions(exceptions&&) = delete;
-    exceptions& operator=(const exceptions&) = delete;
-    exceptions& operator=(exceptions&&) = delete;
+  enum class exceptions : u32 {
+    reset = /*     */ 0x0000'0000u,
+    undefins = /*  */ 0x0000'0004u,
+    swint = /*     */ 0x0000'0008u,
+    prefetabt = /* */ 0x0000'000cu,
+    dataabt = /*   */ 0x0000'0010u,
+    reserved = /*  */ 0x0000'0014u,
+    irq = /*       */ 0x0000'0018u,
+    fiq = /*       */ 0x0000'001cu
   };
 
-  struct modes {
-    inline static constexpr u8 usr{0b10000u};
-    inline static constexpr u8 fiq{0b10001u};
-    inline static constexpr u8 irq{0b10010u};
-    inline static constexpr u8 svc{0b10011u};
-    inline static constexpr u8 abt{0b10111u};
-    inline static constexpr u8 und{0b11011u};
-    inline static constexpr u8 sys{0b11111u};
+  constexpr auto operator+(exceptions e) noexcept { return std::to_underlying(e); }
 
-  private:
-    modes(const modes&) = delete;
-    modes(modes&&) = delete;
-    modes& operator=(const modes&) = delete;
-    modes& operator=(modes&&) = delete;
+  enum struct modes : u8 {
+    usr = 0b1'0000u,
+    fiq = 0b1'0001u,
+    irq = 0b1'0010u,
+    svc = 0b1'0011u,
+    abt = 0b1'0111u,
+    und = 0b1'1011u,
+    sys = 0b1'1111u
   };
+
+  constexpr auto operator+(modes m) noexcept { return std::to_underlying(m); }
 
   static constexpr u8 N_ACTIVE_REGISTERS{18}, N_REGISTERS{37};
 
   struct register_presets {
-    inline static constexpr u8 usr{0};
-    inline static constexpr u8 fiq{1};
-    inline static constexpr u8 irq{2};
-    inline static constexpr u8 svc{3};
-    inline static constexpr u8 abt{4};
-    inline static constexpr u8 und{5};
-    inline static constexpr u8 sys{0};
+    static constexpr u8 usr{0};
+    static constexpr u8 fiq{1};
+    static constexpr u8 irq{2};
+    static constexpr u8 svc{3};
+    static constexpr u8 abt{4};
+    static constexpr u8 und{5};
+    static constexpr u8 sys{0};
 
     static constexpr std::array<std::array<u8, N_ACTIVE_REGISTERS>, 6> all
         // clang-format off
@@ -102,7 +95,7 @@ struct arm7tdmi {
     register_presets& operator=(register_presets&&) = delete;
   };
 
-  inline static constexpr u8 spsr{17};
+  static constexpr u8 spsr{17};
 
   std::array<u32, N_REGISTERS> registers;
   std::array<u8, N_ACTIVE_REGISTERS> active_registers;
@@ -121,6 +114,7 @@ struct arm7tdmi {
   [[nodiscard]] inline u32 get_pc() const { return registers[pc]; }
   inline void increment_pc(u32 inc = 4) { registers[pc] += inc; }
   void set_pc(u32 new_pc);
+  inline void set_pc(exceptions new_pc) { set_pc(std::to_underlying(new_pc)); }
 
   [[nodiscard]] u32 get_relative_register(u8 reg, u8 bank_preset) const;
   void set_relative_register(u8 reg, u32 value, u8 bank_preset);
@@ -138,9 +132,12 @@ struct arm7tdmi {
   inline void set_spsr(u32 new_spsr) { set_active_register(spsr, new_spsr); }
 
   [[nodiscard]] inline bool is_mode(u8 mode) const { return M::h(registers[cpsr]) == mode; }
+  [[nodiscard]] inline bool is_mode(modes m) const { return is_mode(std::to_underlying(m)); }
   void set_mode(u8 mode, bool update_cpsr = true);
+  void set_mode(modes mode, bool update_cpsr = true);
 
   [[nodiscard]] static u8 get_idx_registers_preset_by_mode(u8 mode);
+  [[nodiscard]] static u8 get_idx_registers_preset_by_mode(modes m);
 
   [[nodiscard]] bool ckeck_arm_condition(u32 instruction) const;
 
@@ -151,6 +148,6 @@ struct arm7tdmi {
   void set_arm_mode();
   void set_thumb_mode();
   void step();
-};
+}; // namespace neogba
 
 } // namespace neogba

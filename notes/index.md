@@ -3327,3 +3327,11 @@ Por otra parte, he aprovechado para revertir y definir mejor el estilo de códig
 Hoy he pensado que es una buena idea persistir en una variable la instrucción en ejecución.
 
 Para lo de la memoria he pensado en hacer esto y creo que va a ser una buena idea. Consiste en que memomento no vamos a realizar toda la memoria completa sino que vamos a hacer algo más interesante: vamos a trabajar con un único chip y en este podemos ver el funcionamiento de los gráficos. Mi idea es ponerme con los gráficos, y ver cómo 
+
+# 3 de Diciembre
+
+Antes de proceder con el tocho de tarea que quiero hacer para hoy (diseñar memoria), quiero hacr un pequeño apunte sobre un cambios y algunas alcaraciones.
+
+Había pensado en un primer momento en anidar espacios de nombres en clase de la cpu. Pero no estaba permitido... Finalmente he decidido utilizar más enum class con tal de organizar mejor tipos. La otra peculiaridad es que mantengo el struct con atributos estáticos constantes en tiempo de compilación y constructores suprimidos por la forma de haberlos organizado así.
+
+

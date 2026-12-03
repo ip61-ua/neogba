@@ -11,7 +11,7 @@ using namespace neogba;
 using namespace arm_fsr;
 
 struct fsr_test_param {
-  u8 mode;
+  arm7tdmi::modes mode;
   bool s{true};
   arm_fsr::opcode_enum opcode;
   void (*caller)(arm7tdmi&, u32 inst);
@@ -139,7 +139,7 @@ INSTANTIATE_TEST_SUITE_P( //
                        .rn = r6,
                        .rm = r9,
 
-                       .initial_rd = arm7tdmi::exceptions::reset,
+                       .initial_rd = std::to_underlying(arm7tdmi::exceptions::reset),
                        .initial_rn = 777,
                        .initial_rm = 0x80000000,
 
@@ -217,7 +217,7 @@ INSTANTIATE_TEST_SUITE_P( //
                        .rn = r0,
                        .rm = r1,
 
-                       .initial_rd = arm7tdmi::exceptions::reset,
+                       .initial_rd = std::to_underlying(arm7tdmi::exceptions::reset),
                        .initial_rm = 0x08000000,
 
                        .check_full_cpsr = true,

@@ -2,6 +2,7 @@
 #include "neogba/arm7tdmi/isa/constants.hpp"
 #include "neogba/arm7tdmi/isa/include.hpp"
 #include <functional>
+#include <utility>
 
 using namespace neogba;
 
@@ -42,8 +43,16 @@ void arm7tdmi::set_mode(u8 mode, bool update_cpsr) {
   set_cpsr(M::mask, mode);
 }
 
+void arm7tdmi::set_mode(modes mode, bool update_cpsr) {
+  set_mode(std::to_underlying(mode), update_cpsr);
+}
+
 u8 arm7tdmi::get_idx_registers_preset_by_mode(u8 mode) {
   return ((mode & 0b11) + ((mode & 0b1100) >> 2)) % 6;
+}
+
+u8 arm7tdmi::get_idx_registers_preset_by_mode(modes mode) {
+  return get_idx_registers_preset_by_mode(std::to_underlying(mode));
 }
 
 bool arm7tdmi::ckeck_arm_condition(u32 instruction) const {
