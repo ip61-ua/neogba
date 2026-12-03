@@ -119,7 +119,7 @@ struct arm7tdmi {
   inline void set_raw_register(u8 reg, u32 value) { registers[reg] = value; }
 
   [[nodiscard]] inline u32 get_pc() const { return registers[pc]; }
-  inline void increment_pc() { registers[pc] += pc_increment; }
+  inline void increment_pc(u32 inc = 4) { registers[pc] += inc; }
   void set_pc(u32 new_pc);
 
   [[nodiscard]] u32 get_relative_register(u8 reg, u8 bank_preset) const;
