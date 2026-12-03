@@ -3321,3 +3321,9 @@ Por otra parte, he aprovechado para revertir y definir mejor el estilo de códig
 
 - los archivos de cabecera podrán tener las implementaciones en línea solo si caben en una línea (definido por clangd). Esto lo hago también para evitar que clangd pete al emacs al actualizar con cambios en el código muy simples. Pero tampoco es plan de llevarlo todo al cpp. El inline es una gran mentira, solo sirve para solucionar One Definition Rules.
 - Dejar atrás la nomenclatura de funciones introducida en C++11 (Trailing Return Type) en favor de la sintaxis clásica por su común uso y no delegar en la auto inferencia del motor clangd que puede penalizar su rendimeinto.
+
+# 1 de Diciembre
+
+Hoy he pensado que es una buena idea persistir en una variable la instrucción en ejecución.
+
+Para lo de la memoria he pensado en hacer esto y creo que va a ser una buena idea. Consiste en que memomento no vamos a realizar toda la memoria completa sino que vamos a hacer algo más interesante: vamos a trabajar con un único chip y en este podemos ver el funcionamiento de los gráficos. Mi idea es ponerme con los gráficos, y ver cómo 

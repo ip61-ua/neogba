@@ -2,15 +2,16 @@ CXX = g++
 CXXFLAGS = -g -std=c++26 -Iinclude -Isrc -Wno-unused-variable -Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast -march=native -fsanitize=address -fsanitize=undefined -MMD -MP
 TEST_LDFLAGS = -lgtest -lgtest_main -pthread -lgmock
 
-TARGET = build/neogba
-TEST_TARGET = build/test_runner
+BUILD = build
+TARGET = $(BUILD)/neogba
+TEST_TARGET = $(BUILD)/test_runner
 
 SRCS = $(shell find src -name '*.cpp')
 TEST_SRCS = $(shell find tests -name '*.cpp')
 
-OBJS = $(patsubst %.cpp, build/obj/%.o, $(SRCS))
-TEST_OBJS = $(patsubst %.cpp, build/obj/%.o, $(TEST_SRCS))
-OBJS_NO_MAIN = $(filter-out build/obj/src/main.o, $(OBJS))
+OBJS = $(patsubst %.cpp, $(BUILD)/obj/%.o, $(SRCS))
+TEST_OBJS = $(patsubst %.cpp, $(BUILD)/obj/%.o, $(TEST_SRCS))
+OBJS_NO_MAIN = $(filter-out $(BUILD)/obj/src/main.o, $(OBJS))
 
 DEPS = $(OBJS:.o=.d) $(TEST_OBJS:.o=.d)
 
@@ -46,5 +47,12 @@ serve: docs
 
 clean:
 	rm -rf build
+
+asm/main.s: src/asm/main.s
+	mkdir -p $(BUILD)/asm/
+	arm-none-eabi-as -mcpu=arm7tdmi src/asm/main.s -o $(BUILD)/asm/main.o
+	arm-none-eabi-ld -Ttext 0x08000000 $(BUILD)/asm/main.o -o $(BUILD)/asm/main.elf
+	arm-none-eabi-objcopy -O binary $(BUILD)/asm/main.elf $(BUILD)/asm/main.gba
+	gbafix $(BUILD)/asm/main.gba
 
 -include $(DEPS)

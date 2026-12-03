@@ -114,6 +114,7 @@ void arm7tdmi::set_thumb_mode() {
 void arm7tdmi::step() {
   auto current_pc{get_pc()};
 
-  auto inst{bus->read(instruction_size, current_pc - 2 * pc_increment)};
-  std::invoke(execute, *this, inst);
+  current_instruction = bus->read(instruction_size, current_pc - 2 * pc_increment);
+
+  std::invoke(execute, *this, current_instruction);
 }

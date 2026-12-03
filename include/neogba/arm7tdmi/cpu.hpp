@@ -108,6 +108,7 @@ struct arm7tdmi {
   std::array<u8, N_ACTIVE_REGISTERS> active_registers;
 
   u32 instruction_size{32}, pc_increment{4};
+  u32 current_instruction{};
   void (*execute)(arm7tdmi& cpu, u32 inst){nullptr};
 
   memory_bus* bus{nullptr};
