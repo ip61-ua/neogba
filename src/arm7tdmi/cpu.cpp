@@ -37,10 +37,28 @@ void arm7tdmi::set_mode(u8 mode, bool update_cpsr) {
 
   active_registers = register_presets::all[idx_lut];
 
-  if (!update_cpsr)
-    return;
+  if (update_cpsr) {
+    clear_cpsr(M::mask);
+    set_cpsr(M::mask, mode, false);
+  }
+}
 
-  set_cpsr(M::mask, mode);
+void arm7tdmi::clear_cpsr(u32 mask, bool change_mode) {
+  registers[cpsr] &= ~mask;
+
+  if (change_mode and ((M::mask & mask) != 0))
+    set_mode(registers[cpsr]);
+}
+
+void arm7tdmi::set_cpsr(u32 new_cpsr, bool change_mode) {
+  set_cpsr(0xffff'ffffu, new_cpsr, change_mode);
+}
+
+void arm7tdmi::set_cpsr(u32 mask, u32 bits, bool change_mode) {
+  registers[cpsr] = (registers[cpsr] & ~mask) | bits;
+
+  if (change_mode and ((M::mask & mask) != 0) and not is_mode(bits))
+    set_mode(bits);
 }
 
 void arm7tdmi::set_mode(modes mode, bool update_cpsr) {

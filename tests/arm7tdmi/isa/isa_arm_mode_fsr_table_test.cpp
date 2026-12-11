@@ -67,7 +67,7 @@ TEST_P(arm_fsr_fixture, arm_fsr_fsr) {
   cpu->set_active_register(params.rn, params.initial_rn);
   cpu->set_active_register(params.rm, params.initial_rm);
 
-  if (!params.check_full_cpsr) {
+  if (not params.check_full_cpsr) {
     if (params.initial_c)
       cpu->set_cpsr(arm7tdmi::C::mask, arm7tdmi::C::H);
 

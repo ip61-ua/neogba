@@ -91,7 +91,7 @@ TEST_F(cpu_test, spsr_should_be_isolated_between_privileged_modes) {
 
 TEST_F(cpu_test, cpsr_read_write_should_modify_correct_physical_register) {
   cpu->set_mode(arm7tdmi::modes::svc, true);
-  cpu->set_cpsr(777);
+  cpu->set_cpsr(777, false);
   ASSERT_EQ(777, cpu->get_active_register(cpsr));
   ASSERT_EQ(777, cpu->registers[cpsr]);
 

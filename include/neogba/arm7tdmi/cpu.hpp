@@ -53,9 +53,7 @@ struct arm7tdmi {
     fiq = /*       */ 0x0000'001cu
   };
 
-  constexpr auto operator+(exceptions e) noexcept { return std::to_underlying(e); }
-
-  enum struct modes : u8 {
+  enum class modes : u8 {
     usr = 0b1'0000u,
     fiq = 0b1'0001u,
     irq = 0b1'0010u,
@@ -64,8 +62,6 @@ struct arm7tdmi {
     und = 0b1'1011u,
     sys = 0b1'1111u
   };
-
-  constexpr auto operator+(modes m) noexcept { return std::to_underlying(m); }
 
   static constexpr u8 N_ACTIVE_REGISTERS{18}, N_REGISTERS{37};
 
@@ -124,9 +120,9 @@ struct arm7tdmi {
 
   [[nodiscard]] inline u32 get_cpsr() const { return registers[cpsr]; }
   [[nodiscard]] bool is_cpsr(u32 mask, u32 bits) const;
-  inline void clear_cpsr(u32 mask) { registers[cpsr] &= ~mask; }
-  inline void set_cpsr(u32 new_cpsr) { registers[cpsr] = new_cpsr; }
-  inline void set_cpsr(u32 mask, u32 bits) { registers[cpsr] = (registers[cpsr] & ~mask) | bits; }
+  void clear_cpsr(u32 mask, bool change_mode = false);
+  void set_cpsr(u32 new_cpsr, bool change_mode = true);
+  void set_cpsr(u32 mask, u32 bits, bool change_mode = true);
 
   [[nodiscard]] inline u32 get_spsr() const { return get_active_register(spsr); }
   inline void set_spsr(u32 new_spsr) { set_active_register(spsr, new_spsr); }
